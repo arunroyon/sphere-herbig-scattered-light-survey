@@ -26,35 +26,40 @@ const state = {
   current: null,
   responses: {},
   profile: null,
+  started: false,
   step: "morphology",
 };
 
 const $ = (id) => document.getElementById(id);
 
 function loadResponses() {
-  try {
-    state.responses = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  } catch {
-    state.responses = {};
-  }
+  state.responses = {};
+  clearPersistedState();
 }
 
 function loadProfile() {
-  try {
-    state.profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-  } catch {
-    state.profile = null;
-  }
+  state.profile = null;
+  clearPersistedState();
 }
 
 function saveResponses() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.responses));
+  // Keep the active classification run in memory only. A page reload starts fresh.
 }
 
 function saveProfile(profile) {
   state.profile = profile;
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   renderProfile();
+}
+
+function clearPersistedState() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PROFILE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(PROFILE_KEY);
+  } catch {
+    // Ignore storage access failures; the app still works with in-memory state.
+  }
 }
 
 function showError(message) {
@@ -86,7 +91,7 @@ async function init() {
     renderSchemaDefinitions();
     renderProfile();
     updateProgress();
-    chooseRandom(false);
+    showWelcome();
   } catch (error) {
     showError(
       `Could not load data/manifest.json. Build the assets first and serve this folder with python3 -m http.server. Details: ${error.message}`,
@@ -124,20 +129,41 @@ function setReviewer(name, type) {
   const cleaned = name.trim().replace(/\s+/g, " ");
   if (!cleaned) {
     alert("Please enter a name, or choose a superhero alias.");
-    return;
+    return null;
   }
-  const existing = state.profile;
-  const reviewerId =
-    existing?.reviewer_name === cleaned && existing?.reviewer_type === type
-      ? existing.reviewer_id
-      : makeReviewerId(cleaned, type);
-  saveProfile({
-    reviewer_id: reviewerId,
+  const now = new Date().toISOString();
+  const profile = {
+    reviewer_id: makeReviewerId(cleaned, type),
     reviewer_name: cleaned,
     reviewer_type: type,
-    created_at: existing?.created_at || new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  });
+    created_at: now,
+    updated_at: now,
+  };
+  saveProfile(profile);
+  return profile;
+}
+
+function startFreshSession(name, type) {
+  const profile = setReviewer(name, type);
+  if (!profile) return;
+  state.responses = {};
+  state.current = null;
+  state.started = true;
+  state.step = "morphology";
+  $("welcomeScreen").classList.add("hidden");
+  $("surveyApp").classList.remove("hidden");
+  updateProgress();
+  chooseRandom(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showWelcome() {
+  state.started = false;
+  state.current = null;
+  state.responses = {};
+  $("welcomeScreen").classList.remove("hidden");
+  $("surveyApp").classList.add("hidden");
+  updateProgress();
 }
 
 function renderProfile() {
@@ -157,10 +183,12 @@ function renderProfile() {
 }
 
 function requireProfile() {
-  if (profileReady()) return true;
+  if (profileReady() && state.started) return true;
   alert("Please enter your name or choose a superhero alias before saving/exporting classifications.");
   $("reviewerNameInput").focus();
-  $("reviewerPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("welcomeScreen").classList.remove("hidden");
+  $("surveyApp").classList.add("hidden");
+  $("welcomeScreen").scrollIntoView({ behavior: "smooth", block: "center" });
   return false;
 }
 
@@ -201,11 +229,16 @@ function profileFields() {
 function updateProgress() {
   const total = state.records.length;
   const done = Object.values(state.responses).filter((r) => r.saved === true).length;
-  $("progressText").textContent = total ? `${done}/${total} saved` : "No manifest loaded";
+  $("progressText").textContent = total
+    ? state.started
+      ? `${done}/${total} saved`
+      : `${total} sources ready`
+    : "No manifest loaded";
   $("progressBar").style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
 }
 
 function chooseRandom(allowAnswered) {
+  if (!state.started) return;
   if (!state.records.length) return;
   const pool = allowAnswered
     ? state.records
@@ -431,14 +464,14 @@ function escapeAttr(value) {
   return escapeHtml(value);
 }
 
-$("saveReviewerBtn").addEventListener("click", () => setReviewer($("reviewerNameInput").value, "named"));
+$("saveReviewerBtn").addEventListener("click", () => startFreshSession($("reviewerNameInput").value, "named"));
 $("reviewerNameInput").addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
-    setReviewer($("reviewerNameInput").value, "named");
+    startFreshSession($("reviewerNameInput").value, "named");
   }
 });
-$("randomAliasBtn").addEventListener("click", () => setReviewer(randomAlias(), "anonymous_alias"));
+$("randomAliasBtn").addEventListener("click", () => startFreshSession(randomAlias(), "anonymous_alias"));
 $("randomUnseenBtn").addEventListener("click", () => chooseRandom(false));
 $("randomAnyBtn").addEventListener("click", () => chooseRandom(true));
 $("exportCsvBtn").addEventListener("click", exportCsv);

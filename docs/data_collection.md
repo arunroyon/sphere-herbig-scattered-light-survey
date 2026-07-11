@@ -5,17 +5,19 @@ The GitHub Pages version of this app is static. That means it can display images
 The current workflow is therefore:
 
 1. The viewer opens the classifier website.
-2. They enter their name, or click **Give me a superhero name**.
-3. They classify sources.
-4. They click **Export CSV**, or **Stop, it's boring now** if they do not want to finish all 63 sources.
-5. They send the exported CSV to Arun.
-6. Arun places all exported CSV files in:
+2. They read the welcome page.
+3. They enter their name, or click **Use superhero name**.
+4. The app starts a fresh blank session.
+5. They classify sources.
+6. They click **Export CSV**, or **Stop, it's boring now** if they do not want to finish all 63 sources.
+7. They send the exported CSV to Arun.
+8. Arun places all exported CSV files in:
 
 ```text
 morphology_classifier/results/incoming/
 ```
 
-7. Compile everything:
+9. Compile everything:
 
 ```bash
 cd "/Volumes/Seagate Portabl/SPHERE_Herbig_FONDECYT/morphology_classifier"
@@ -65,6 +67,12 @@ The app also adds a short random token internally so two people can both be "Pho
 ## Partial classifications are valid
 
 Viewers do not need to classify all 63 sources. If someone stops early, their CSV contains only the sources they saved. The compiler accepts partial files and counts however many classifications each reviewer completed.
+
+## Fresh-session behavior
+
+The site starts fresh every time it is opened. It does not reload old browser-saved answers or an old reviewer profile. This avoids accidentally mixing two people's classifications on the same computer.
+
+Because the active run is only kept in the current page session, viewers should export their CSV before closing or refreshing the page.
 
 ## Later automatic collection option
 

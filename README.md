@@ -4,7 +4,9 @@ This folder is intentionally separate from the science reduction tree. It only c
 
 The app is designed for GitHub Pages or any simple static website host. It does not require a backend. Viewer classifications are saved in that viewer's browser and can be exported as CSV or JSON.
 
-Before saving classifications, each viewer must enter a name or use a random anonymous superhero alias. The reviewer ID is included in every exported row. Viewers do not need to finish all 63 sources; the **Stop, it's boring now** button exports only the classifications saved so far.
+The app opens with a welcome page explaining the classification task. Before starting, each viewer must enter a name or use a random anonymous superhero alias. Starting always creates a fresh blank session; old browser-saved classifications are not reused. The reviewer ID is included in every exported row.
+
+Viewers do not need to finish all 63 sources. The **Stop, it's boring now** button exports only the classifications saved so far. Because each start is fresh, viewers should export their CSV before closing or refreshing the page.
 
 ## Classification scheme
 

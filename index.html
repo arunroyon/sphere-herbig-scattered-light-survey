@@ -26,105 +26,129 @@
     <main>
       <section id="loadError" class="panel warning hidden"></section>
 
-      <section id="reviewerPanel" class="panel reviewer-panel">
-        <div>
-          <p class="eyebrow">Classifier identity</p>
-          <h2>Who is classifying?</h2>
+      <section id="welcomeScreen" class="panel welcome-screen">
+        <div class="welcome-copy">
+          <p class="eyebrow">Welcome</p>
+          <h2>Classify Herbig disk morphology by eye</h2>
           <p class="subtitle">
-            Enter your name, or use a random anonymous superhero alias. This ID is saved with every classification row.
+            You will see one representative SPHERE/IRDIS epoch for each source. Each source has a central crop for morphology
+            and a full-frame view for companion checks.
           </p>
+          <div class="welcome-grid">
+            <article>
+              <h3>What you will answer</h3>
+              <ul>
+                <li>Primary morphology: spiral, ring, rim, faint, inclined, giant/ambient, or unclear.</li>
+                <li>Which product looks most useful: I_total, Q_phi, PI, tie, or none.</li>
+                <li>Whether a companion-like point source is visible in the full field.</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Important</h3>
+              <ul>
+                <li>You do not need to finish all 63 sources.</li>
+                <li>Use <strong>Stop, it’s boring now</strong> whenever you want to export partial results.</li>
+                <li>This page starts fresh every time. Export your CSV before closing the page.</li>
+              </ul>
+            </article>
+          </div>
         </div>
+
         <div class="reviewer-controls">
-          <label for="reviewerNameInput">Name or alias</label>
+          <p class="eyebrow">Start fresh session</p>
+          <h2>Name or anonymous alias</h2>
+          <label for="reviewerNameInput">Your name, initials, or nickname</label>
           <div class="reviewer-input-row">
             <input id="reviewerNameInput" type="text" autocomplete="name" placeholder="e.g. Arun Roy" />
-            <button id="saveReviewerBtn" type="button">Save name</button>
-            <button id="randomAliasBtn" type="button" class="secondary">Give me a superhero name</button>
+            <button id="saveReviewerBtn" type="button">Start classification</button>
+            <button id="randomAliasBtn" type="button" class="secondary">Use superhero name</button>
           </div>
-          <p id="reviewerStatus" class="reviewer-status">No classifier ID saved yet.</p>
+          <p id="reviewerStatus" class="reviewer-status">Choose a name or superhero alias to begin.</p>
         </div>
       </section>
 
-      <section class="toolbar panel">
-        <span class="reviewer-badge" id="reviewerBadge">Reviewer: not set</span>
-        <button id="randomUnseenBtn" type="button">Random unseen visit</button>
-        <button id="randomAnyBtn" type="button" class="secondary">Random any visit</button>
-        <button id="exportCsvBtn" type="button" class="secondary">Export CSV</button>
-        <button id="exportJsonBtn" type="button" class="secondary">Export JSON</button>
-        <button id="stopNowBtn" type="button" class="bored">Stop, it’s boring now</button>
-        <button id="resetCurrentBtn" type="button" class="danger">Clear current answer</button>
-      </section>
+      <div id="surveyApp" class="hidden">
+        <section class="toolbar panel">
+          <span class="reviewer-badge" id="reviewerBadge">Reviewer: not set</span>
+          <button id="randomUnseenBtn" type="button">Random unseen visit</button>
+          <button id="randomAnyBtn" type="button" class="secondary">Random any visit</button>
+          <button id="exportCsvBtn" type="button" class="secondary">Export CSV</button>
+          <button id="exportJsonBtn" type="button" class="secondary">Export JSON</button>
+          <button id="stopNowBtn" type="button" class="bored">Stop, it’s boring now</button>
+          <button id="resetCurrentBtn" type="button" class="danger">Clear current answer</button>
+        </section>
 
-      <section id="metadataPanel" class="panel metadata hidden">
-        <div>
-          <p class="eyebrow">Current visit</p>
-          <h2 id="visitTitle">-</h2>
-        </div>
-        <dl id="visitMeta"></dl>
-      </section>
-
-      <section id="morphologyStep" class="panel hidden">
-        <div class="section-head">
+        <section id="metadataPanel" class="panel metadata hidden">
           <div>
-            <p class="eyebrow">Step 1</p>
-            <h2>Primary morphology and best display channel</h2>
+            <p class="eyebrow">Current visit</p>
+            <h2 id="visitTitle">-</h2>
           </div>
-          <span class="pill">Central crop</span>
-        </div>
+          <dl id="visitMeta"></dl>
+        </section>
 
-        <div class="image-grid three" id="morphologyImages"></div>
+        <section id="morphologyStep" class="panel hidden">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h2>Primary morphology and best display channel</h2>
+            </div>
+            <span class="pill">Central crop</span>
+          </div>
 
-        <div class="question-grid">
+          <div class="image-grid three" id="morphologyImages"></div>
+
+          <div class="question-grid">
+            <fieldset>
+              <legend>Primary morphology</legend>
+              <div id="morphologyOptions" class="option-stack"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Most visually useful / appealing display</legend>
+              <div id="channelOptions" class="option-stack"></div>
+            </fieldset>
+          </div>
+
+          <label class="notes-label" for="morphologyNotes">Morphology notes</label>
+          <textarea id="morphologyNotes" rows="3" placeholder="Optional: arms, rings, rim asymmetry, shadows, artifacts, etc."></textarea>
+
+          <div class="actions">
+            <button id="toCompanionBtn" type="button">Continue to companion check</button>
+          </div>
+        </section>
+
+        <section id="companionStep" class="panel hidden">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h2>Companion visible in the full field?</h2>
+            </div>
+            <span class="pill">Full image, not cutout</span>
+          </div>
+
+          <div class="image-grid three" id="fullImages"></div>
+
           <fieldset>
-            <legend>Primary morphology</legend>
-            <div id="morphologyOptions" class="option-stack"></div>
+            <legend>Is a companion-like point source visible?</legend>
+            <div id="companionOptions" class="option-row"></div>
           </fieldset>
 
-          <fieldset>
-            <legend>Most visually useful / appealing display</legend>
-            <div id="channelOptions" class="option-stack"></div>
-          </fieldset>
-        </div>
+          <label class="notes-label" for="companionNotes">Companion notes</label>
+          <textarea id="companionNotes" rows="3" placeholder="Optional: location, confidence, artifact concern, background source concern, etc."></textarea>
 
-        <label class="notes-label" for="morphologyNotes">Morphology notes</label>
-        <textarea id="morphologyNotes" rows="3" placeholder="Optional: arms, rings, rim asymmetry, shadows, artifacts, etc."></textarea>
-
-        <div class="actions">
-          <button id="toCompanionBtn" type="button">Continue to companion check</button>
-        </div>
-      </section>
-
-      <section id="companionStep" class="panel hidden">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Step 2</p>
-            <h2>Companion visible in the full field?</h2>
+          <div class="actions split">
+            <button id="backToMorphologyBtn" type="button" class="secondary">Back</button>
+            <button id="saveBtn" type="button">Save and next random</button>
           </div>
-          <span class="pill">Full image, not cutout</span>
-        </div>
+        </section>
 
-        <div class="image-grid three" id="fullImages"></div>
-
-        <fieldset>
-          <legend>Is a companion-like point source visible?</legend>
-          <div id="companionOptions" class="option-row"></div>
-        </fieldset>
-
-        <label class="notes-label" for="companionNotes">Companion notes</label>
-        <textarea id="companionNotes" rows="3" placeholder="Optional: location, confidence, artifact concern, background source concern, etc."></textarea>
-
-        <div class="actions split">
-          <button id="backToMorphologyBtn" type="button" class="secondary">Back</button>
-          <button id="saveBtn" type="button">Save and next random</button>
-        </div>
-      </section>
-
-      <section class="panel schema-panel">
-        <details>
-          <summary>Show classification definitions</summary>
-          <div id="schemaDefinitions" class="schema-grid"></div>
-        </details>
-      </section>
+        <section class="panel schema-panel">
+          <details>
+            <summary>Show classification definitions</summary>
+            <div id="schemaDefinitions" class="schema-grid"></div>
+          </details>
+        </section>
+      </div>
     </main>
 
     <template id="imageCardTemplate">
