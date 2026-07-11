@@ -1,4 +1,23 @@
 const STORAGE_KEY = "sphere_herbig_morphology_responses_v1";
+const PROFILE_KEY = "sphere_herbig_morphology_reviewer_v1";
+
+const HERO_ALIASES = [
+  "Photon Falcon",
+  "Nebula Knight",
+  "Spiral Sentinel",
+  "Ring Ranger",
+  "Qphi Phantom",
+  "Cosmic Comet",
+  "Nova Guardian",
+  "Atlas Arrow",
+  "Polar Star",
+  "Disk Defender",
+  "Shadow Sparrow",
+  "Rim Rider",
+  "Orbit Owl",
+  "Vega Vortex",
+  "Infrared Ivy",
+];
 
 const state = {
   manifest: null,
@@ -6,6 +25,7 @@ const state = {
   records: [],
   current: null,
   responses: {},
+  profile: null,
   step: "morphology",
 };
 
@@ -19,8 +39,22 @@ function loadResponses() {
   }
 }
 
+function loadProfile() {
+  try {
+    state.profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+  } catch {
+    state.profile = null;
+  }
+}
+
 function saveResponses() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.responses));
+}
+
+function saveProfile(profile) {
+  state.profile = profile;
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  renderProfile();
 }
 
 function showError(message) {
@@ -39,6 +73,7 @@ async function loadJson(path) {
 
 async function init() {
   loadResponses();
+  loadProfile();
   try {
     const [manifest, schema] = await Promise.all([
       loadJson("data/manifest.json"),
@@ -49,6 +84,7 @@ async function init() {
     state.records = manifest.records || [];
     renderOptionGroups();
     renderSchemaDefinitions();
+    renderProfile();
     updateProgress();
     chooseRandom(false);
   } catch (error) {
@@ -57,6 +93,75 @@ async function init() {
     );
     updateProgress();
   }
+}
+
+function profileReady() {
+  return Boolean(state.profile?.reviewer_id && state.profile?.reviewer_name);
+}
+
+function makeReviewerId(name, type) {
+  const slug = slugify(name).slice(0, 40) || "classifier";
+  const random = randomToken(6);
+  return `${type}_${slug}_${random}`;
+}
+
+function randomToken(length = 6) {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(length);
+  if (window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(bytes, (value) => alphabet[value % alphabet.length]).join("");
+}
+
+function randomAlias() {
+  return HERO_ALIASES[Math.floor(Math.random() * HERO_ALIASES.length)];
+}
+
+function setReviewer(name, type) {
+  const cleaned = name.trim().replace(/\s+/g, " ");
+  if (!cleaned) {
+    alert("Please enter a name, or choose a superhero alias.");
+    return;
+  }
+  const existing = state.profile;
+  const reviewerId =
+    existing?.reviewer_name === cleaned && existing?.reviewer_type === type
+      ? existing.reviewer_id
+      : makeReviewerId(cleaned, type);
+  saveProfile({
+    reviewer_id: reviewerId,
+    reviewer_name: cleaned,
+    reviewer_type: type,
+    created_at: existing?.created_at || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+}
+
+function renderProfile() {
+  const ready = profileReady();
+  const status = $("reviewerStatus");
+  const badge = $("reviewerBadge");
+  if (ready) {
+    $("reviewerNameInput").value = state.profile.reviewer_name;
+    status.textContent = `Saved as ${state.profile.reviewer_name} (${state.profile.reviewer_type}).`;
+    status.classList.add("ready");
+    badge.textContent = `Reviewer: ${state.profile.reviewer_name}`;
+  } else {
+    status.textContent = "No classifier ID saved yet.";
+    status.classList.remove("ready");
+    badge.textContent = "Reviewer: not set";
+  }
+}
+
+function requireProfile() {
+  if (profileReady()) return true;
+  alert("Please enter your name or choose a superhero alias before saving/exporting classifications.");
+  $("reviewerNameInput").focus();
+  $("reviewerPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+  return false;
 }
 
 function responseForCurrent() {
@@ -69,6 +174,7 @@ function setCurrentResponse(patch) {
   state.responses[state.current.id] = {
     ...responseForCurrent(),
     ...patch,
+    ...profileFields(),
     id: state.current.id,
     source: state.current.source,
     source_title: state.current.source_title,
@@ -82,6 +188,14 @@ function setCurrentResponse(patch) {
   };
   saveResponses();
   updateProgress();
+}
+
+function profileFields() {
+  return {
+    reviewer_id: state.profile?.reviewer_id || "",
+    reviewer_name: state.profile?.reviewer_name || "",
+    reviewer_type: state.profile?.reviewer_type || "",
+  };
 }
 
 function updateProgress() {
@@ -215,12 +329,23 @@ function saveNotesFromTextAreas() {
 function exportRows() {
   return Object.values(state.responses)
     .filter((response) => response.saved)
+    .map((response) => ({
+      ...profileFields(),
+      ...response,
+      reviewer_id: response.reviewer_id || state.profile?.reviewer_id || "",
+      reviewer_name: response.reviewer_name || state.profile?.reviewer_name || "",
+      reviewer_type: response.reviewer_type || state.profile?.reviewer_type || "",
+    }))
     .sort((a, b) => `${a.source} ${a.date} ${a.visit_id}`.localeCompare(`${b.source} ${b.date} ${b.visit_id}`));
 }
 
 function exportCsv() {
+  if (!requireProfile()) return;
   const rows = exportRows();
   const columns = [
+    "reviewer_id",
+    "reviewer_name",
+    "reviewer_type",
     "id",
     "source",
     "source_title",
@@ -241,13 +366,14 @@ function exportCsv() {
     columns.join(","),
     ...rows.map((row) => columns.map((column) => csvCell(row[column] ?? "")).join(",")),
   ].join("\n");
-  downloadBlob(csv, `sphere_herbig_morphology_${dateStamp()}.csv`, "text/csv");
+  downloadBlob(csv, `sphere_herbig_morphology_${slugify(state.profile.reviewer_name)}_${dateStamp()}.csv`, "text/csv");
 }
 
 function exportJson() {
+  if (!requireProfile()) return;
   downloadBlob(
-    JSON.stringify({ exported_at: new Date().toISOString(), responses: exportRows() }, null, 2),
-    `sphere_herbig_morphology_${dateStamp()}.json`,
+    JSON.stringify({ exported_at: new Date().toISOString(), reviewer: state.profile, responses: exportRows() }, null, 2),
+    `sphere_herbig_morphology_${slugify(state.profile.reviewer_name)}_${dateStamp()}.json`,
     "application/json",
   );
 }
@@ -271,6 +397,14 @@ function dateStamp() {
   return new Date().toISOString().slice(0, 10).replaceAll("-", "");
 }
 
+function slugify(value) {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -284,6 +418,14 @@ function escapeAttr(value) {
   return escapeHtml(value);
 }
 
+$("saveReviewerBtn").addEventListener("click", () => setReviewer($("reviewerNameInput").value, "named"));
+$("reviewerNameInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    setReviewer($("reviewerNameInput").value, "named");
+  }
+});
+$("randomAliasBtn").addEventListener("click", () => setReviewer(randomAlias(), "anonymous_alias"));
 $("randomUnseenBtn").addEventListener("click", () => chooseRandom(false));
 $("randomAnyBtn").addEventListener("click", () => chooseRandom(true));
 $("exportCsvBtn").addEventListener("click", exportCsv);
@@ -307,6 +449,7 @@ $("backToMorphologyBtn").addEventListener("click", () => {
   renderCurrent();
 });
 $("saveBtn").addEventListener("click", () => {
+  if (!requireProfile()) return;
   saveNotesFromTextAreas();
   setCurrentResponse({ saved: true });
   chooseRandom(false);

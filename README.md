@@ -4,6 +4,8 @@ This folder is intentionally separate from the science reduction tree. It only c
 
 The app is designed for GitHub Pages or any simple static website host. It does not require a backend. Viewer classifications are saved in that viewer's browser and can be exported as CSV or JSON.
 
+Before saving classifications, each viewer must enter a name or use a random anonymous superhero alias. The reviewer ID is included in every exported row.
+
 ## Classification scheme
 
 Primary morphology uses the scattered-light taxonomy style of Garufi et al. (2018), with the practical classes Arun listed for this survey:
@@ -104,3 +106,18 @@ http://localhost:8787
 Copy or commit the whole `morphology_classifier/` folder into a GitHub repository and enable GitHub Pages for that folder or branch. The app is static, so no server setup is needed.
 
 For multiple human classifiers, ask each viewer to export their CSV after finishing. Those CSV files can later be combined.
+
+Compile exported CSV files with:
+
+```bash
+cd "/Volumes/Seagate Portabl/SPHERE_Herbig_FONDECYT/morphology_classifier"
+mkdir -p results/incoming
+# copy exported CSV files into results/incoming/
+python3 scripts/compile_classifier_exports.py
+```
+
+See:
+
+```text
+docs/data_collection.md
+```

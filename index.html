@@ -26,7 +26,27 @@
     <main>
       <section id="loadError" class="panel warning hidden"></section>
 
+      <section id="reviewerPanel" class="panel reviewer-panel">
+        <div>
+          <p class="eyebrow">Classifier identity</p>
+          <h2>Who is classifying?</h2>
+          <p class="subtitle">
+            Enter your name, or use a random anonymous superhero alias. This ID is saved with every classification row.
+          </p>
+        </div>
+        <div class="reviewer-controls">
+          <label for="reviewerNameInput">Name or alias</label>
+          <div class="reviewer-input-row">
+            <input id="reviewerNameInput" type="text" autocomplete="name" placeholder="e.g. Arun Roy" />
+            <button id="saveReviewerBtn" type="button">Save name</button>
+            <button id="randomAliasBtn" type="button" class="secondary">Give me a superhero name</button>
+          </div>
+          <p id="reviewerStatus" class="reviewer-status">No classifier ID saved yet.</p>
+        </div>
+      </section>
+
       <section class="toolbar panel">
+        <span class="reviewer-badge" id="reviewerBadge">Reviewer: not set</span>
         <button id="randomUnseenBtn" type="button">Random unseen visit</button>
         <button id="randomAnyBtn" type="button" class="secondary">Random any visit</button>
         <button id="exportCsvBtn" type="button" class="secondary">Export CSV</button>
