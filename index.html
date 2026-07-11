@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SPHERE Herbig Morphology Classifier</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">SPHERE/IRDIS Herbig survey</p>
+        <h1>Visual morphology classifier</h1>
+        <p class="subtitle">
+          Randomized visit review for I_total, Q_phi, PI, and full-field companion checks.
+        </p>
+      </div>
+      <div class="status-card">
+        <span id="progressText">Loading...</span>
+        <div class="progress">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="loadError" class="panel warning hidden"></section>
+
+      <section class="toolbar panel">
+        <button id="randomUnseenBtn" type="button">Random unseen visit</button>
+        <button id="randomAnyBtn" type="button" class="secondary">Random any visit</button>
+        <button id="exportCsvBtn" type="button" class="secondary">Export CSV</button>
+        <button id="exportJsonBtn" type="button" class="secondary">Export JSON</button>
+        <button id="resetCurrentBtn" type="button" class="danger">Clear current answer</button>
+      </section>
+
+      <section id="metadataPanel" class="panel metadata hidden">
+        <div>
+          <p class="eyebrow">Current visit</p>
+          <h2 id="visitTitle">-</h2>
+        </div>
+        <dl id="visitMeta"></dl>
+      </section>
+
+      <section id="morphologyStep" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Step 1</p>
+            <h2>Primary morphology and best display channel</h2>
+          </div>
+          <span class="pill">Central crop</span>
+        </div>
+
+        <div class="image-grid three" id="morphologyImages"></div>
+
+        <div class="question-grid">
+          <fieldset>
+            <legend>Primary morphology</legend>
+            <div id="morphologyOptions" class="option-stack"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Most visually useful / appealing display</legend>
+            <div id="channelOptions" class="option-stack"></div>
+          </fieldset>
+        </div>
+
+        <label class="notes-label" for="morphologyNotes">Morphology notes</label>
+        <textarea id="morphologyNotes" rows="3" placeholder="Optional: arms, rings, rim asymmetry, shadows, artifacts, etc."></textarea>
+
+        <div class="actions">
+          <button id="toCompanionBtn" type="button">Continue to companion check</button>
+        </div>
+      </section>
+
+      <section id="companionStep" class="panel hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2>Companion visible in the full field?</h2>
+          </div>
+          <span class="pill">Full image, not cutout</span>
+        </div>
+
+        <div class="image-grid three" id="fullImages"></div>
+
+        <fieldset>
+          <legend>Is a companion-like point source visible?</legend>
+          <div id="companionOptions" class="option-row"></div>
+        </fieldset>
+
+        <label class="notes-label" for="companionNotes">Companion notes</label>
+        <textarea id="companionNotes" rows="3" placeholder="Optional: location, confidence, artifact concern, background source concern, etc."></textarea>
+
+        <div class="actions split">
+          <button id="backToMorphologyBtn" type="button" class="secondary">Back</button>
+          <button id="saveBtn" type="button">Save and next random</button>
+        </div>
+      </section>
+
+      <section class="panel schema-panel">
+        <details>
+          <summary>Show classification definitions</summary>
+          <div id="schemaDefinitions" class="schema-grid"></div>
+        </details>
+      </section>
+    </main>
+
+    <template id="imageCardTemplate">
+      <figure class="image-card">
+        <img alt="" loading="lazy" />
+        <figcaption></figcaption>
+      </figure>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

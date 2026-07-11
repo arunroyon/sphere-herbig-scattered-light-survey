@@ -1,0 +1,111 @@
+{
+  "schema_version": "2026-07-11",
+  "project": "SPHERE Herbig visual morphology classifier",
+  "references": [
+    {
+      "short": "Garufi et al. 2018",
+      "title": "Evolution of protoplanetary disks from their taxonomy in scattered light: spirals, rings, cavities, and shadows",
+      "doi": "10.1051/0004-6361/201833872",
+      "local_pdf": "/Users/arunroy/Downloads/aa33872-18.pdf"
+    },
+    {
+      "short": "Ren et al. 2023",
+      "title": "Protoplanetary disks in Ks-band total intensity and polarized light",
+      "doi": "10.1051/0004-6361/202347353",
+      "local_pdf": "/Users/arunroy/Downloads/aa47353-23.pdf"
+    }
+  ],
+  "primary_morphology": [
+    {
+      "id": "spiral",
+      "label": "Spiral",
+      "definition": "One or more coherent spiral arms, arcs with clear azimuthal winding, or grand-design arm pairs. Use this even if a cavity rim is also present, when spiral arms dominate the visual interpretation.",
+      "examples": ["HD 100453", "MWC 758", "HD 34700A", "CQ Tau", "AB Aur"]
+    },
+    {
+      "id": "ring",
+      "label": "Ring",
+      "definition": "A disk dominated by one or more closed or near-closed annular structures. Includes single rings, double rings, and multiple concentric rings when rings are the main morphology.",
+      "examples": ["HD 97048", "HD 169142", "HD 163296", "MWC 480"]
+    },
+    {
+      "id": "rim",
+      "label": "Rim",
+      "definition": "A transition-disk cavity wall or bright outer edge dominates, without a secure spiral or ring classification. Horseshoe-like cavity walls belong here unless the asymmetry is clearly ambient/envelope dominated.",
+      "examples": ["HD 142527", "HD 139614-like cavity-edge disks"]
+    },
+    {
+      "id": "faint",
+      "label": "Faint",
+      "definition": "Low-contrast, smooth, marginal, or weakly structured scattered-light emission. Use when the disk is detected but morphology is too weak for spiral/ring/rim substructure.",
+      "examples": ["HD 179218", "HD 145263", "faint Taurus/DARTTS-like detections"]
+    },
+    {
+      "id": "inclined",
+      "label": "Inclined",
+      "definition": "High-inclination or edge-on geometry where projection, dark lanes, near/far-side asymmetry, or elongated appearance dominates over intrinsic substructure.",
+      "examples": ["AK Sco", "MY Lup-like high-inclination disks"]
+    },
+    {
+      "id": "giant_ambient",
+      "label": "Giant/Ambient",
+      "definition": "Very extended emission, envelope, streamer, reflection nebulosity, outflow-related material, or ambient cloud material is visually important and not just a compact disk.",
+      "examples": ["R CrA", "Z CMa", "V351 Ori", "V599 Ori"]
+    },
+    {
+      "id": "unclear_other",
+      "label": "Unclear/Other",
+      "definition": "Use only when none of the above labels is defensible, when artifacts dominate, or when the source is not interpretable from the displayed products.",
+      "examples": []
+    }
+  ],
+  "best_display_channel": [
+    {
+      "id": "itot",
+      "label": "I_total",
+      "definition": "Total intensity product is the clearest or most visually appealing view."
+    },
+    {
+      "id": "qphi",
+      "label": "Q_phi",
+      "definition": "Azimuthal polarized intensity is the clearest or most visually appealing view."
+    },
+    {
+      "id": "pi",
+      "label": "PI = sqrt(Q^2 + U^2)",
+      "definition": "Polarized intensity is the clearest or most visually appealing view."
+    },
+    {
+      "id": "tie",
+      "label": "Tie / similar",
+      "definition": "Two or three views are similarly useful."
+    },
+    {
+      "id": "none",
+      "label": "None useful",
+      "definition": "No displayed product is visually useful."
+    }
+  ],
+  "companion_visible": [
+    {
+      "id": "yes",
+      "label": "Yes",
+      "definition": "A point-like companion candidate is visible in the full field."
+    },
+    {
+      "id": "no",
+      "label": "No",
+      "definition": "No convincing companion-like point source is visible in the full field."
+    },
+    {
+      "id": "uncertain",
+      "label": "Uncertain",
+      "definition": "Possible point source, but confused with artifacts, disk structure, or noise."
+    },
+    {
+      "id": "artifact",
+      "label": "Likely artifact/background",
+      "definition": "A feature is present, but it looks like an artifact, background contaminant, or non-companion source."
+    }
+  ]
+}
