@@ -152,6 +152,11 @@ button.danger {
   border: 1px solid rgba(255, 107, 107, 0.42);
 }
 
+button.bored {
+  background: linear-gradient(135deg, #ffc857, #ff8fab);
+  color: #211018;
+}
+
 .reviewer-panel {
   display: grid;
   gap: 20px;

@@ -7,7 +7,7 @@ The current workflow is therefore:
 1. The viewer opens the classifier website.
 2. They enter their name, or click **Give me a superhero name**.
 3. They classify sources.
-4. They click **Export CSV**.
+4. They click **Export CSV**, or **Stop, it's boring now** if they do not want to finish all 63 sources.
 5. They send the exported CSV to Arun.
 6. Arun places all exported CSV files in:
 
@@ -62,6 +62,10 @@ If a viewer does not want to give their real name, the app assigns one of these 
 
 The app also adds a short random token internally so two people can both be "Photon Falcon" without being merged by mistake.
 
+## Partial classifications are valid
+
+Viewers do not need to classify all 63 sources. If someone stops early, their CSV contains only the sources they saved. The compiler accepts partial files and counts however many classifications each reviewer completed.
+
 ## Later automatic collection option
 
 If manual CSV collection becomes annoying, add a small backend later. Good options are:
@@ -72,4 +76,3 @@ If manual CSV collection becomes annoying, add a small backend later. Good optio
 - GitHub Issue submission through a server-side token
 
 Do not put a GitHub personal access token in the browser app.
-

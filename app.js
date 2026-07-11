@@ -339,9 +339,13 @@ function exportRows() {
     .sort((a, b) => `${a.source} ${a.date} ${a.visit_id}`.localeCompare(`${b.source} ${b.date} ${b.visit_id}`));
 }
 
-function exportCsv() {
+function exportCsv({ stopNow = false } = {}) {
   if (!requireProfile()) return;
   const rows = exportRows();
+  if (!rows.length) {
+    alert("No saved classifications yet. Save at least one source before exporting.");
+    return;
+  }
   const columns = [
     "reviewer_id",
     "reviewer_name",
@@ -367,10 +371,19 @@ function exportCsv() {
     ...rows.map((row) => columns.map((column) => csvCell(row[column] ?? "")).join(",")),
   ].join("\n");
   downloadBlob(csv, `sphere_herbig_morphology_${slugify(state.profile.reviewer_name)}_${dateStamp()}.csv`, "text/csv");
+  if (stopNow) {
+    const total = state.records.length;
+    const done = rows.length;
+    alert(`Thank you! Exported ${done}/${total} saved classifications. You can close this page now.`);
+  }
 }
 
 function exportJson() {
   if (!requireProfile()) return;
+  if (!exportRows().length) {
+    alert("No saved classifications yet. Save at least one source before exporting.");
+    return;
+  }
   downloadBlob(
     JSON.stringify({ exported_at: new Date().toISOString(), reviewer: state.profile, responses: exportRows() }, null, 2),
     `sphere_herbig_morphology_${slugify(state.profile.reviewer_name)}_${dateStamp()}.json`,
@@ -430,6 +443,7 @@ $("randomUnseenBtn").addEventListener("click", () => chooseRandom(false));
 $("randomAnyBtn").addEventListener("click", () => chooseRandom(true));
 $("exportCsvBtn").addEventListener("click", exportCsv);
 $("exportJsonBtn").addEventListener("click", exportJson);
+$("stopNowBtn").addEventListener("click", () => exportCsv({ stopNow: true }));
 $("resetCurrentBtn").addEventListener("click", () => {
   if (!state.current) return;
   delete state.responses[state.current.id];
